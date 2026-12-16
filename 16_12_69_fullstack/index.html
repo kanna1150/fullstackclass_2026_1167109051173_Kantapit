@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume - กันตพิชญ์ เชียงศรี</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- แถบเครื่องมือด้านบน (จะซ่อนอัตโนมัติตอนสั่ง Print / PDF) -->
+  <div class="toolbar no-print">
+    <button id="edit-toggle" class="btn">✏️ โหมดแก้ไขข้อความ</button>
+    <button id="theme-toggle" class="btn">🌙 Dark Mode</button>
+    <button id="print-btn" class="btn btn-primary">🖨️ Print / Save PDF</button>
+  </div>
+
+  <!-- หน้ากระดาษเรซูเม่ -->
+  <main class="resume-container" id="resume-content">
+    
+    <!-- คอลัมน์ซ้าย: ข้อมูลส่วนตัว, ติดต่อ, ทักษะ -->
+    <aside class="sidebar">
+      <div class="profile-section">
+        <div class="avatar-wrapper">
+          <img src="Image.jpg" alt="Profile Photo" onerror="this.src='Image.jpg'">
+        </div>
+        <h1 class="editable">กันตพิชญ์ เชียงศรี</h1>
+        <p class="subtitle editable">Kantapit Chiangsri</p>
+        <p class="role editable">Computer Science Student / Software Developer</p>
+      </div>
+
+      <div class="section">
+        <h2>ติดต่อ (Contact)</h2>
+        <ul class="contact-list">
+          <li class="editable">📧 gunthapich@gmail.com</li>
+          <li class="editable">💻 github.com/kanna1150</li>
+          <li class="editable">📍 Pathum Thani, Thailand</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>ทักษะ (Skills)</h2>
+        <div class="skill-item">
+          <div class="skill-info">
+            <span class="editable">HTML / CSS / JavaScript</span>
+            <span>85%</span>
+          </div>
+          <div class="progress-bar"><div class="progress" data-width="85%"></div></div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-info">
+            <span class="editable">PHP & MySQL</span>
+            <span>80%</span>
+          </div>
+          <div class="progress-bar"><div class="progress" data-width="80%"></div></div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-info">
+            <span class="editable">Python / Java / C</span>
+            <span>75%</span>
+          </div>
+          <div class="progress-bar"><div class="progress" data-width="75%"></div></div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-info">
+            <span class="editable">Git / Docker / VS Code</span>
+            <span>75%</span>
+          </div>
+          <div class="progress-bar"><div class="progress" data-width="75%"></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>ภาษา (Languages)</h2>
+        <ul class="simple-list">
+          <li class="editable">ไทย (Native)</li>
+          <li class="editable">อังกฤษ (Technical Reading / Basic)</li>
+          <li class="editable">ญี่ปุ่น (Beginner / Hiragana)</li>
+        </ul>
+      </div>
+    </aside>
+
+    
+    <section class="main-content">
+      <div class="section">
+        <h2>เกี่ยวกับฉัน (About Me)</h2>
+        <p class="editable">
+          นักศึกษาชั้นปีที่ 3 สาขาวิทยาการคอมพิวเตอร์ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี 
+          มีความสนใจด้านการพัฒนาเว็บแอปพลิเคชัน ระบบฐานข้อมูล และการสร้างเครื่องมือซอฟต์แวร์ 
+          ถนัดการเรียนรู้จากการลงมือพัฒนาและแก้ปัญหาจริง
+        </p>
+      </div>
+
+      <div class="section">
+        <h2>การศึกษา (Education)</h2>
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h3 class="editable">วิทยาศาสตรบัณฑิต (วิทยาการคอมพิวเตอร์)</h3>
+            <span class="date editable">2024 - ปัจจุบัน</span>
+          </div>
+          <p class="institution editable">มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี (RMUTT)</p>
+          <p class="desc editable">รายวิชาที่เกี่ยวข้อง: Relational Database, Systems Analysis & Design, Data Communications, OOP, Cloud Computing</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>ผลงานและโปรเจกต์ (Projects)</h2>
+        
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h3 class="editable">Voice-Activated Soundpad Application</h3>
+            <span class="date editable">2026</span>
+          </div>
+          <p class="desc editable">
+            โปรเจกต์ซอฟต์แวร์ระบบเล่นเสียงอัตโนมัติที่สั่งการด้วยเสียงพูด (Voice Trigger) 
+            ออกแบบเพื่อใช้งานร่วมกับการสตรีมมิ่งและการสื่อสารแบบเรียลไทม์
+          </p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h3 class="editable">Mini Food Delivery Web Application</h3>
+            <span class="date editable">2026</span>
+          </div>
+          <p class="desc editable">
+            เว็บแอปพลิเคชันสั่งอาหาร Full-stack พัฒนาด้วย PHP และ MySQL รองรับระบบสมัครสมาชิก 
+            เข้าสู่ระบบ ตะกร้าสินค้าด้วย Session และระบบยืนยันคำสั่งซื้อ
+          </p>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-header">
+            <h3 class="editable">Subscription Expense Tracker</h3>
+            <span class="date editable">2026</span>
+          </div>
+          <p class="desc editable">
+            เว็บแอปพลิเคชันหน้าเดียว (SPA) พัฒนาด้วย HTML, CSS และ JavaScript สำหรับบันทึกและคำนวณค่าใช้จ่ายรายเดือน
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
