@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบจัดการสินค้าและตะกร้า</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <!-- ข้อ 2: ฟอร์มสำหรับเพิ่มสินค้า (เพิ่มฟิลด์ราคา) -->
+    <section class="card-box">
+      <h2>เพิ่มสินค้าใหม่</h2>
+      <form id="product-form">
+        <input type="text" id="prod-name" placeholder="ชื่อสินค้า" required>
+        <select id="prod-category" required>
+          <option value="อาหาร">อาหาร</option>
+          <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+          <option value="ของใช้">ของใช้</option>
+        </select>
+        <!-- ฟิลด์ราคาที่เพิ่มเข้ามา -->
+        <input type="number" id="prod-price" placeholder="ราคา (บาท)" min="1" required>
+        <button type="submit">เพิ่มสินค้า</button>
+      </form>
+    </section>
+
+    <!-- ข้อ 1: ตัวกรองประเภทสินค้า -->
+    <section class="filter-bar">
+      <label for="category-filter">กรองตามประเภท:</label>
+      <select id="category-filter">
+        <option value="all">ทั้งหมด</option>
+        <option value="อาหาร">อาหาร</option>
+        <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+        <option value="ของใช้">ของใช้</option>
+      </select>
+    </section>
+
+    <div class="shop-layout">
+      <!-- พื้นที่แสดงรายการ Card สินค้า -->
+      <section id="product-list" class="product-grid"></section>
+
+      <!-- ข้อ 4: ตะกร้าสินค้าและการแสดงผลราคารวม -->
+      <aside class="cart-box">
+        <h2>ตะกร้าสินค้า (Cart)</h2>
+        <ul id="cart-items"></ul>
+        <hr>
+        <div class="cart-total">
+          <strong>ราคารวมทั้งหมด:</strong>
+          <span id="total-price">0</span> บาท
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
