@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add to Cart</title>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script>
+        var products = [];   // สินค้าทั้งหมด
+        var cart = [];       // สินค้าในตะกร้า เก็บเป็น { productId, quantity }
+        var nextId = 1;      // id ของสินค้าชิ้นถัดไป
+
+        function submitForm() {
+            const productName = document.getElementById('productName').value.trim();
+            const productDescription = document.getElementById('productDescription').value.trim();
+            const productCategory = document.getElementById('productCategory').value;
+            const priceText = document.getElementById('productPrice').value;
+            const productPrice = Number(priceText);
+            const isActive = document.getElementById('active').checked;
+
+            if (!productName) {
+                showToast('Please enter a product name.');
+                return;
+            }
+
+            // ข้อ 2: ราคาต้องไม่ว่าง และต้องไม่ติดลบ
+            if (priceText === '' || productPrice < 0) {
+                showToast('Please enter a valid price (0 or more).');
+                return;
+            }
+
+            const product = {
+                id: nextId++,
+                name: productName,
+                description: productDescription,
+                category: productCategory,
+                price: productPrice,
+                active: isActive
+            };
+
+            // Save product to the products array
+            products.push(product);
+
+            // Reset form after save
+            document.getElementById('productForm').reset();
+
+            displayProducts();
+        }
+
+        function displayProducts() {
+            const productList = document.getElementById('productList');
+            productList.innerHTML = '';
+
+            const searchQuery = document.getElementById('keyword').value.trim().toLowerCase();
+            const selectedCategory = document.getElementById('filterCategory').value;
+
+            // ข้อ 1: สินค้าต้องตรงทั้งคำค้นหา และประเภทที่เลือก
+            const filteredProducts = products.filter((product) => {
+                const matchKeyword = product.name.toLowerCase().includes(searchQuery) ||
+                    product.description.toLowerCase().includes(searchQuery) ||
+                    product.category.toLowerCase().includes(searchQuery);
+
+                // ค่าว่าง '' หมายถึง All categories
+                const matchCategory = selectedCategory === '' ||
+                    product.category === selectedCategory;
+
+                return matchKeyword && matchCategory;
+            });
+
+            if (filteredProducts.length === 0) {
+                productList.innerHTML = '<p class="text-muted mb-0">No products found.</p>';
+                return;
+            }
+
+            filteredProducts.forEach((product) => {
+                const productItem = document.createElement('div');
+                productItem.className = 'mb-2 p-2 col-12 col-md-6';
+                productItem.innerHTML = `
+                    <div class="card shadow-sm h-100">
+                        <div class="row g-0">
+                            <div class="col-4">
+                                <img src="https://placehold.co/150" class="img-fluid rounded-start" alt="Product image">
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body">
+                                    <h5 class="card-title text-break">${escapeHtml(product.name)}</h5>
+                                    <p class="card-text text-break">${escapeHtml(product.description)}</p>
+                                    <p class="card-text">
+                                        <small class="text-muted">${product.category || 'No category'}
+                                                - ${product.active ? 'Active' : 'Inactive'}
+                                        </small>
+                                    </p>
+                                    <p class="card-text fw-bold text-primary">${formatPrice(product.price)}</p>
+                                    <button type="button" class="btn btn-success btn-sm"
+                                            onclick="addToCart(${product.id})">
+                                        <i class="bi bi-cart-plus"></i> Add to cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                productList.appendChild(productItem);
+            });
+        }
+
+        // ข้อ 3: เพิ่มสินค้าลงตะกร้า ถ้ามีอยู่แล้วให้เพิ่มจำนวนแทน
+        function addToCart(productId) {
+            const cartItem = cart.find((item) => item.productId === productId);
+
+            if (cartItem) {
+                cartItem.quantity++;
+            } else {
+                cart.push({ productId: productId, quantity: 1 });
+            }
+
+            displayCart();
+        }
+
+        // เพิ่ม/ลดจำนวน (amount เป็น 1 หรือ -1) ถ้าเหลือ 0 ให้เอาออกจากตะกร้า
+        function changeQuantity(productId, amount) {
+            const cartItem = cart.find((item) => item.productId === productId);
+            cartItem.quantity += amount;
+
+            if (cartItem.quantity <= 0) {
+                removeFromCart(productId);
+                return;
+            }
+
+            displayCart();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter((item) => item.productId !== productId);
+            displayCart();
+        }
+
+        // แสดงสินค้าในตะกร้า
+        function displayCart() {
+            const cartList = document.getElementById('cartList');
+            cartList.innerHTML = '';
+
+            let totalQuantity = 0;
+
+            cart.forEach((item) => {
+                const product = products.find((p) => p.id === item.productId);
+                const subtotal = product.price * item.quantity;
+
+                totalQuantity += item.quantity;
+
+                const cartRow = document.createElement('li');
+                cartRow.className = 'list-group-item';
+                cartRow.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <span class="text-break">${escapeHtml(product.name)}</span>
+                        <span class="fw-bold ms-2">${formatPrice(subtotal)}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="text-muted">${formatPrice(product.price)} x ${item.quantity}</small>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-secondary" aria-label="Decrease"
+                                    onclick="changeQuantity(${product.id}, -1)">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" aria-label="Increase"
+                                    onclick="changeQuantity(${product.id}, 1)">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" aria-label="Remove"
+                                    onclick="removeFromCart(${product.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                cartList.appendChild(cartRow);
+            });
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '<li class="list-group-item text-muted">Cart is empty.</li>';
+            }
+
+            document.getElementById('cartCount').textContent = totalQuantity;
+        }
+
+        // แสดงราคาแบบมีลูกน้ำและทศนิยม 2 ตำแหน่ง เช่น ฿1,250.00
+        function formatPrice(price) {
+            return '฿' + price.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // แปลงข้อความที่ผู้ใช้พิมพ์ ไม่ให้ถูกอ่านเป็นแท็ก HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message) {
+            document.getElementById('toastMessage').textContent = message;
+            const toastEl = document.getElementById('toast-container');
+            bootstrap.Toast.getOrCreateInstance(toastEl).show();
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container py-3">
+        <button class="btn btn-secondary" type="button"
+                data-bs-toggle="collapse" data-bs-target="#productForm"
+                aria-expanded="true" aria-controls="productForm">
+            Collapse form
+        </button>
+        <form id="productForm" class="collapse show mt-3" onsubmit="submitForm(); return false;" novalidate>
+            <div class="mb-3">
+                <label for="productName" class="form-label">
+                    Product Name:
+                </label>
+                <input type="text"
+                       name="productName"
+                       id="productName"
+                       required
+                       class="form-control">
+            </div>
+            <div class="mb-3">
+                <label for="productDescription" class="form-label">
+                    Product Description:
+                </label>
+                <textarea name="productDescription"
+                          id="productDescription"
+                          class="form-control"
+                          rows="3"></textarea>
+                <div class="form-text">
+                    Please enter a brief description of the product.
+                </div>
+            </div>
+            <div class="row">
+                <div class="mb-3 col-12 col-md-6">
+                    <label for="productCategory" class="form-label">
+                        Product Category:
+                    </label>
+                    <select name="productCategory"
+                            id="productCategory"
+                            class="form-select">
+                        <option value="">Select a category</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="books">Books</option>
+                    </select>
+                </div>
+                <!-- ข้อ 2: ฟิลด์ราคา -->
+                <div class="mb-3 col-12 col-md-6">
+                    <label for="productPrice" class="form-label">
+                        Product Price:
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">฿</span>
+                        <input type="number"
+                               name="productPrice"
+                               id="productPrice"
+                               min="0"
+                               step="0.01"
+                               placeholder="0.00"
+                               required
+                               class="form-control">
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="active" id="active">
+                <label class="form-check-label" for="active">
+                    Active
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                Submit
+            </button>
+        </form>
+
+        <div class="border p-3 mt-3">
+            <div class="row g-2">
+                <div class="col-12 col-md-8">
+                    <div class="input-group">
+                        <input type="text" class="form-control"
+                               id="keyword"
+                               aria-label="Search products"
+                               placeholder="Search products...">
+                        <button class="btn btn-outline-secondary"
+                                type="button"
+                                aria-label="Search"
+                                onclick="displayProducts()">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- ข้อ 1: ตัวกรองประเภทสินค้า -->
+                <div class="col-12 col-md-4">
+                    <select id="filterCategory" class="form-select"
+                            aria-label="Filter by category"
+                            onchange="displayProducts()">
+                        <option value="">All categories</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="books">Books</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3 g-3">
+            <div class="col-12 col-lg-8">
+                <div class="border p-3">
+                    <h5>Products:</h5>
+                    <div id="productList" class="row g-0">
+                        <p class="text-muted mb-0">No products found.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- ข้อ 3: ตะกร้าสินค้า -->
+            <div class="col-12 col-lg-4">
+                <div class="border p-3">
+                    <h5>
+                        <i class="bi bi-cart"></i> Cart
+                        <span id="cartCount" class="badge text-bg-primary">0</span>
+                    </h5>
+                    <ul id="cartList" class="list-group">
+                        <li class="list-group-item text-muted">Cart is empty.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div class="toast" role="alert" id="toast-container">
+            <div class="toast-header">
+                <h5 class="me-auto mb-0">Notify!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close">
+                </button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+</body>
+
+</html>
