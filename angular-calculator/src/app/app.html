@@ -1,0 +1,36 @@
+<div class="container py-4">
+  <h1 class="h3 mb-3">เครื่องคิดเลข</h1>
+
+  <form class="border rounded p-3" (ngSubmit)="calculate()">
+    <div class="row g-3">
+      <div class="col-12 col-md-4">
+        <label for="number1" class="form-label">ตัวแปรที่ 1</label>
+        <input type="text" id="number1" name="number1" class="form-control" [(ngModel)]="number1" />
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="operator" class="form-label">Operator (+, -, *, /)</label>
+        <input
+          type="text"
+          id="operator"
+          name="operator"
+          class="form-control"
+          maxlength="1"
+          [(ngModel)]="operator"
+        />
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="number2" class="form-label">ตัวแปรที่ 2</label>
+        <input type="text" id="number2" name="number2" class="form-control" [(ngModel)]="number2" />
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger mt-3 mb-0" role="alert">{{ errorMessage() }}</div>
+    }
+
+    <button type="submit" class="btn btn-primary mt-3">คำนวณ</button>
+  </form>
+
+  <!-- Component ย่อย: ส่งประวัติไปแสดงผลผ่าน [items] -->
+  <app-history [items]="histories()" />
+</div>
